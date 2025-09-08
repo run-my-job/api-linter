@@ -1,4 +1,3 @@
----
 name: release
 on:
   release:
@@ -14,7 +13,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
         osarch:
@@ -45,7 +44,8 @@ jobs:
         run: |
           go install github.com/mitchellh/gox@latest
           go get github.com/inconshreveable/mousetrap
-      - name: Build for the ${{ matrix.osarch.os }}/${{ matrix.osarch.arch }} platform.
+      - name: Build for the ${{ matrix.osarch.os }}/${{ matrix.osarch.arch }} 
+          platform.
         run: |
           CGO_ENABLED=0  gox -osarch ${{ matrix.osarch.os }}/${{ matrix.osarch.arch }} -output api-linter ./... && \
           tar cvfz api-linter.tar.gz api-linter*
@@ -54,12 +54,14 @@ jobs:
         # Strips the 'v' from the actual semver version.
         run: echo "raw_version=${TAG_NAME#v}" >> $GITHUB_OUTPUT
         shell: bash
-      - name: Upload the ${{ matrix.osarch.os }}/${{ matrix.osarch.arch }} release.
+      - name: Upload the ${{ matrix.osarch.os }}/${{ matrix.osarch.arch }} 
+          release.
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           upload_url: ${{ github.event.release.upload_url }}
           asset_path: ./api-linter.tar.gz
-          asset_name: api-linter-${{ steps.raw_tag.outputs.raw_version }}-${{ matrix.osarch.os }}-${{ matrix.osarch.arch }}.tar.gz
+          asset_name: api-linter-${{ steps.raw_tag.outputs.raw_version }}-${{ 
+            matrix.osarch.os }}-${{ matrix.osarch.arch }}.tar.gz
           asset_content_type: application/tar+gzip
